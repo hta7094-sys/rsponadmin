@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - จัดการสปอนเซอร์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style> body { font-family: 'Kanit', sans-serif; } </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-6">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-blue-400">🛡️ Admin Dashboard</h1>
+                <p class="text-gray-400">ระบบจัดการคำขอสปอนเซอร์</p>
+            </div>
+            <div class="bg-gray-800 px-4 py-2 rounded-lg border border-gray-700">
+                <span id="totalApps" class="font-bold text-white">0</span> คำขอทั้งหมด
+            </div>
+        </header>
+
+        <div class="bg-gray-800 rounded-xl overflow-hidden shadow-2xl border border-gray-700">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-gray-700 text-gray-300">
+                            <th class="p-4">ชื่อ</th>
+                            <th class="p-4">อีเมล</th>
+                            <th class="p-4">Facebook</th>
+                            <th class="p-4 text-center">เครดิต</th>
+                            <th class="p-4 text-center">สถานะ</th>
+                            <th class="p-4 text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appTableBody" class="text-gray-300">
+                        <tr><td colspan="6" class="p-8 text-center">กำลังโหลดข้อมูล...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, updateDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDmon8gBvojsAitNY3AvyzmLAzQ_3pIXQI",
+            authDomain: "rspon-8846f.firebaseapp.com",
+            projectId: "rspon-8846f",
+            storageBucket: "rspon-8846f.firebasestorage.app",
+            messagingSenderId: "664672753380",
+            appId: "1:664672753380:web:db68d4a61c56c505823ef1",
+            measurementId: "G-W9D6EL9660"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Realtime Listener
+        onSnapshot(collection(db, "applications"), (snapshot) => {
+            const tbody = document.getElementById('appTableBody');
+            document.getElementById('totalApps').innerText = snapshot.size;
+            tbody.innerHTML = "";
+
+            if (snapshot.empty) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-500">ยังไม่มีคำขอเข้ามา</td></tr>`;
+                return;
+            }
+
+            snapshot.forEach((item) => {
+                const data = item.data();
+                const id = item.id;
+                
+                // Color Classes
+                let statusClass = "";
+                let statusText = "";
+                if(data.status === 'pending') {
+                    statusClass = "bg-yellow-900 text-yellow-300 border-yellow-700";
+                    statusText = "รอตัดสินใจ";
+                } else if (data.status === 'accepted') {
+                    statusClass = "bg-green-900 text-green-300 border-green-700";
+                    statusText = "รับแล้ว";
+                } else {
+                    statusClass = "bg-red-900 text-red-300 border-red-700";
+                    statusText = "ไม่รับ";
+                }
+
+                // Reputation Icon
+                let repIcon = data.reputation === 'good' ? '<i class="fa-solid fa-circle-check text-green-400"></i> ดี' 
+                             : (data.reputation === 'bad' ? '<i class="fa-solid fa-circle-xmark text-red-400"></i> แย่' 
+                             : '<span class="text-gray-500">-</span>');
+
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-gray-700 hover:bg-gray-750 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-white">${data.name}</td>
+                    <td class="p-4 text-sm">${data.email}</td>
+                    <td class="p-4">
+                        <a href="${data.fbLink}" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded text-sm flex items-center w-max gap-2">
+                            <i class="fa-brands fa-facebook"></i> ติดต่อ
+                        </a>
+                    </td>
+                    <td class="p-4 text-center cursor-pointer select-none" onclick="toggleReputation('${id}', '${data.reputation}')">
+                        ${repIcon}
+                    </td>
+                    <td class="p-4 text-center">
+                        <span class="px-3 py-1 rounded-full text-xs border ${statusClass}">${statusText}</span>
+                    </td>
+                    <td class="p-4 text-center space-x-2">
+                        <button onclick="updateStatus('${id}', 'accepted')" class="bg-green-600 hover:bg-green-500 p-2 rounded text-white" title="รับสปอน"><i class="fa-solid fa-check"></i></button>
+                        <button onclick="updateStatus('${id}', 'pending')" class="bg-yellow-600 hover:bg-yellow-500 p-2 rounded text-white" title="รอตัดสินใจ"><i class="fa-solid fa-hourglass"></i></button>
+                        <button onclick="updateStatus('${id}', 'rejected')" class="bg-red-600 hover:bg-red-500 p-2 rounded text-white" title="ปฏิเสธ"><i class="fa-solid fa-times"></i></button>
+                        <button onclick="deleteApp('${id}')" class="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        });
+
+        // Make functions global
+        window.updateStatus = async (id, status) => {
+            await updateDoc(doc(db, "applications", id), { status: status });
+        };
+
+        window.toggleReputation = async (id, current) => {
+            let next = 'normal';
+            if (current === 'normal') next = 'good';
+            else if (current === 'good') next = 'bad';
+            else next = 'normal';
+            
+            await updateDoc(doc(db, "applications", id), { reputation: next });
+        };
+
+        window.deleteApp = async (id) => {
+            if(confirm("ต้องการลบข้อมูลนี้ใช่หรือไม่?")) {
+                await deleteDoc(doc(db, "applications", id));
+            }
+        }
+    </script>
+</body>
+</html>
