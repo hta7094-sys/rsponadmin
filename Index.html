@@ -3,49 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - จัดการสปอนเซอร์</title>
+    <title>Admin Panel - Super Control</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-    <style> body { font-family: 'Kanit', sans-serif; } </style>
+    <style> body { font-family: 'Prompt', sans-serif; } </style>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen p-6">
+<body class="bg-gray-900 text-gray-100 min-h-screen">
 
-    <div class="max-w-7xl mx-auto">
-        <header class="flex justify-between items-center mb-8">
+    <div class="flex h-screen">
+        <div class="w-64 bg-gray-800 border-r border-gray-700 p-6 flex flex-col justify-between">
             <div>
-                <h1 class="text-3xl font-bold text-blue-400">🛡️ Admin Dashboard</h1>
-                <p class="text-gray-400">ระบบจัดการคำขอสปอนเซอร์</p>
+                <h1 class="text-2xl font-bold text-indigo-400 mb-8"><i class="fa-solid fa-shield-halved"></i> Admin Control</h1>
+                <nav class="space-y-2">
+                    <button onclick="showSection('requests')" class="w-full text-left px-4 py-3 rounded hover:bg-gray-700 text-gray-300 font-medium bg-gray-700"><i class="fa-solid fa-inbox mr-2"></i> คำขอสปอนเซอร์</button>
+                    <button onclick="showSection('users')" class="w-full text-left px-4 py-3 rounded hover:bg-gray-700 text-gray-300 font-medium"><i class="fa-solid fa-users mr-2"></i> จัดการผู้ใช้ & เติมเครดิต</button>
+                    <button onclick="showSection('announce')" class="w-full text-left px-4 py-3 rounded hover:bg-gray-700 text-gray-300 font-medium"><i class="fa-solid fa-bullhorn mr-2"></i> แก้ไขประกาศ</button>
+                </nav>
             </div>
-            <div class="bg-gray-800 px-4 py-2 rounded-lg border border-gray-700">
-                <span id="totalApps" class="font-bold text-white">0</span> คำขอทั้งหมด
-            </div>
-        </header>
+            <div class="text-xs text-gray-500">v2.0 System</div>
+        </div>
 
-        <div class="bg-gray-800 rounded-xl overflow-hidden shadow-2xl border border-gray-700">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left">
-                    <thead>
-                        <tr class="bg-gray-700 text-gray-300">
-                            <th class="p-4">ชื่อ</th>
-                            <th class="p-4">อีเมล</th>
-                            <th class="p-4">Facebook</th>
-                            <th class="p-4 text-center">เครดิต</th>
-                            <th class="p-4 text-center">สถานะ</th>
-                            <th class="p-4 text-center">จัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="appTableBody" class="text-gray-300">
-                        <tr><td colspan="6" class="p-8 text-center">กำลังโหลดข้อมูล...</td></tr>
-                    </tbody>
-                </table>
+        <div class="flex-1 p-8 overflow-y-auto">
+            
+            <div id="sec-requests" class="space-y-6">
+                <h2 class="text-3xl font-bold">📨 คำขอสปอนเซอร์ (รออนุมัติ)</h2>
+                <div class="grid gap-4" id="request-list">
+                    </div>
+            </div>
+
+            <div id="sec-users" class="space-y-6 hidden">
+                <h2 class="text-3xl font-bold">👥 จัดการสมาชิก</h2>
+                <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-700 text-gray-400 uppercase text-xs">
+                            <tr>
+                                <th class="p-3">Email</th>
+                                <th class="p-3">Reputation</th>
+                                <th class="p-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-list">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="sec-announce" class="space-y-6 hidden">
+                <h2 class="text-3xl font-bold">📢 ประกาศหน้าเว็บ</h2>
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 max-w-xl">
+                    <label class="block text-gray-400 mb-2">ข้อความประกาศปัจจุบัน</label>
+                    <textarea id="announce-input" class="w-full bg-gray-900 border border-gray-600 rounded p-3 text-white h-32 focus:border-indigo-500 outline-none"></textarea>
+                    <button onclick="updateAnnounce()" class="mt-4 bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded font-bold">บันทึกประกาศ</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="modal-history" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50">
+        <div class="bg-gray-800 p-6 rounded-xl w-96 border border-gray-600">
+            <h3 class="text-xl font-bold mb-4">💰 เพิ่มประวัติการโอน/ไอเทม</h3>
+            <p id="modal-user-email" class="text-sm text-gray-400 mb-4"></p>
+            <input type="hidden" id="modal-uid">
+            
+            <div class="space-y-3">
+                <input type="text" id="hist-note" placeholder="รายการ (เช่น สนับสนุนค่าเครื่อง)" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white">
+                <input type="number" id="hist-amount" placeholder="จำนวนเงิน/มูลค่า" class="w-full bg-gray-900 border border-gray-600 rounded p-2 text-white">
+            </div>
+
+            <div class="flex gap-2 mt-6">
+                <button onclick="saveHistory()" class="flex-1 bg-green-600 hover:bg-green-500 text-white py-2 rounded">บันทึก</button>
+                <button onclick="closeModal()" class="flex-1 bg-gray-600 hover:bg-gray-500 text-white py-2 rounded">ยกเลิก</button>
             </div>
         </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, updateDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, updateDoc, doc, setDoc, addDoc, query, where } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDmon8gBvojsAitNY3AvyzmLAzQ_3pIXQI",
@@ -60,86 +96,122 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // Realtime Listener
-        onSnapshot(collection(db, "applications"), (snapshot) => {
-            const tbody = document.getElementById('appTableBody');
-            document.getElementById('totalApps').innerText = snapshot.size;
-            tbody.innerHTML = "";
-
-            if (snapshot.empty) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-500">ยังไม่มีคำขอเข้ามา</td></tr>`;
+        // --- FETCH REQUESTS ---
+        onSnapshot(query(collection(db, "applications"), where("status", "==", "pending")), (snap) => {
+            const list = document.getElementById('request-list');
+            list.innerHTML = "";
+            if(snap.empty) {
+                list.innerHTML = "<p class='text-gray-500'>ไม่มีคำขอใหม่</p>";
                 return;
             }
-
-            snapshot.forEach((item) => {
-                const data = item.data();
-                const id = item.id;
-                
-                // Color Classes
-                let statusClass = "";
-                let statusText = "";
-                if(data.status === 'pending') {
-                    statusClass = "bg-yellow-900 text-yellow-300 border-yellow-700";
-                    statusText = "รอตัดสินใจ";
-                } else if (data.status === 'accepted') {
-                    statusClass = "bg-green-900 text-green-300 border-green-700";
-                    statusText = "รับแล้ว";
-                } else {
-                    statusClass = "bg-red-900 text-red-300 border-red-700";
-                    statusText = "ไม่รับ";
-                }
-
-                // Reputation Icon
-                let repIcon = data.reputation === 'good' ? '<i class="fa-solid fa-circle-check text-green-400"></i> ดี' 
-                             : (data.reputation === 'bad' ? '<i class="fa-solid fa-circle-xmark text-red-400"></i> แย่' 
-                             : '<span class="text-gray-500">-</span>');
-
-                const tr = document.createElement('tr');
-                tr.className = "border-b border-gray-700 hover:bg-gray-750 transition";
-                tr.innerHTML = `
-                    <td class="p-4 font-semibold text-white">${data.name}</td>
-                    <td class="p-4 text-sm">${data.email}</td>
-                    <td class="p-4">
-                        <a href="${data.fbLink}" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1 rounded text-sm flex items-center w-max gap-2">
-                            <i class="fa-brands fa-facebook"></i> ติดต่อ
-                        </a>
-                    </td>
-                    <td class="p-4 text-center cursor-pointer select-none" onclick="toggleReputation('${id}', '${data.reputation}')">
-                        ${repIcon}
-                    </td>
-                    <td class="p-4 text-center">
-                        <span class="px-3 py-1 rounded-full text-xs border ${statusClass}">${statusText}</span>
-                    </td>
-                    <td class="p-4 text-center space-x-2">
-                        <button onclick="updateStatus('${id}', 'accepted')" class="bg-green-600 hover:bg-green-500 p-2 rounded text-white" title="รับสปอน"><i class="fa-solid fa-check"></i></button>
-                        <button onclick="updateStatus('${id}', 'pending')" class="bg-yellow-600 hover:bg-yellow-500 p-2 rounded text-white" title="รอตัดสินใจ"><i class="fa-solid fa-hourglass"></i></button>
-                        <button onclick="updateStatus('${id}', 'rejected')" class="bg-red-600 hover:bg-red-500 p-2 rounded text-white" title="ปฏิเสธ"><i class="fa-solid fa-times"></i></button>
-                        <button onclick="deleteApp('${id}')" class="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white" title="ลบ"><i class="fa-solid fa-trash"></i></button>
-                    </td>
+            snap.forEach(doc => {
+                const d = doc.data();
+                list.innerHTML += `
+                    <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 flex justify-between items-start">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">${d.name}</h3>
+                            <p class="text-gray-400 text-sm mb-2">${d.email}</p>
+                            <div class="bg-gray-900 p-3 rounded text-sm text-gray-300 mb-3 max-w-lg">"${d.reason}"</div>
+                            <a href="${d.link}" target="_blank" class="text-blue-400 hover:underline text-sm"><i class="fa-brands fa-facebook"></i> ดูโปรไฟล์</a>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="decide('${doc.id}', 'accepted')" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded font-bold">อนุมัติ</button>
+                            <button onclick="decide('${doc.id}', 'rejected')" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded font-bold">ปฏิเสธ</button>
+                        </div>
+                    </div>
                 `;
-                tbody.appendChild(tr);
             });
         });
 
-        // Make functions global
-        window.updateStatus = async (id, status) => {
-            await updateDoc(doc(db, "applications", id), { status: status });
-        };
-
-        window.toggleReputation = async (id, current) => {
-            let next = 'normal';
-            if (current === 'normal') next = 'good';
-            else if (current === 'good') next = 'bad';
-            else next = 'normal';
-            
-            await updateDoc(doc(db, "applications", id), { reputation: next });
-        };
-
-        window.deleteApp = async (id) => {
-            if(confirm("ต้องการลบข้อมูลนี้ใช่หรือไม่?")) {
-                await deleteDoc(doc(db, "applications", id));
+        window.decide = async (id, status) => {
+            if(confirm("ยืนยันการทำรายการ?")) {
+                await updateDoc(doc(db, "applications", id), { status });
             }
+        };
+
+        // --- MANAGE USERS ---
+        onSnapshot(collection(db, "users"), (snap) => {
+            const tbody = document.getElementById('user-list');
+            tbody.innerHTML = "";
+            snap.forEach(item => {
+                const d = item.data();
+                const uid = item.id;
+                
+                let repColor = d.reputation === 'good' ? 'text-green-400' : (d.reputation === 'bad' ? 'text-red-400' : 'text-gray-400');
+                
+                tbody.innerHTML += `
+                    <tr class="border-b border-gray-700 hover:bg-gray-750">
+                        <td class="p-3 font-mono text-sm">${d.email}</td>
+                        <td class="p-3">
+                            <select onchange="updateRep('${uid}', this.value)" class="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-xs ${repColor}">
+                                <option value="normal" ${d.reputation==='normal'?'selected':''}>ปกติ</option>
+                                <option value="good" ${d.reputation==='good'?'selected':''}>ดีเยี่ยม</option>
+                                <option value="bad" ${d.reputation==='bad'?'selected':''}>แย่/เกรียน</option>
+                            </select>
+                        </td>
+                        <td class="p-3 text-right">
+                            <button onclick="openHistoryModal('${uid}', '${d.email}')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded">
+                                <i class="fa-solid fa-coins"></i> ให้รางวัล/เงิน
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+
+        window.updateRep = async (uid, val) => {
+            await updateDoc(doc(db, "users", uid), { reputation: val });
+        };
+
+        // --- HISTORY MODAL LOGIC ---
+        window.openHistoryModal = (uid, email) => {
+            document.getElementById('modal-history').classList.replace('hidden', 'flex');
+            document.getElementById('modal-uid').value = uid;
+            document.getElementById('modal-user-email').innerText = "จัดการผู้ใช้: " + email;
+        };
+
+        window.closeModal = () => {
+            document.getElementById('modal-history').classList.replace('flex', 'hidden');
         }
+
+        window.saveHistory = async () => {
+            const uid = document.getElementById('modal-uid').value;
+            const note = document.getElementById('hist-note').value;
+            const amount = document.getElementById('hist-amount').value;
+
+            if(!note || !amount) return alert("กรอกข้อมูลให้ครบ");
+
+            await addDoc(collection(db, "transactions"), {
+                uid: uid,
+                note: note,
+                amount: amount,
+                timestamp: new Date()
+            });
+            alert("บันทึกประวัติเรียบร้อย!");
+            closeModal();
+            document.getElementById('hist-note').value = "";
+            document.getElementById('hist-amount').value = "";
+        };
+
+        // --- ANNOUNCEMENT ---
+        // Load existing
+        onSnapshot(doc(db, "settings", "announcement"), (doc) => {
+            if(doc.exists()) document.getElementById('announce-input').value = doc.data().text;
+        });
+
+        window.updateAnnounce = async () => {
+            const text = document.getElementById('announce-input').value;
+            await setDoc(doc(db, "settings", "announcement"), { text });
+            alert("อัปเดตประกาศแล้ว!");
+        };
+
+        // --- UI TABS ---
+        window.showSection = (secId) => {
+            ['requests', 'users', 'announce'].forEach(id => {
+                document.getElementById('sec-'+id).classList.add('hidden');
+            });
+            document.getElementById('sec-'+secId).classList.remove('hidden');
+        };
     </script>
 </body>
 </html>
